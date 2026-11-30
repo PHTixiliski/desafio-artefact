@@ -107,7 +107,7 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
           </p>
         </div>
         <Link className="button primary" href="/tasks/new">
-          <span aria-hidden="true">＋</span> New task
+          <span aria-hidden="true">+</span> New task
         </Link>
       </div>
       {notice && (
