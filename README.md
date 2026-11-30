@@ -1,26 +1,26 @@
-# Gerenciamento de tarefas — Artefact
+# Task Management — Artefact
 
-Aplicação do desafio descrito em [CHALLENGE.md](./CHALLENGE.md): CRUD de tarefas com Next.js 15, React 19, TypeScript e tRPC 11. Interface em português, responsiva, com validação, feedback de operações e carregamento incremental.
+An implementation of the requirements in [CHALLENGE.md](./CHALLENGE.md): a task CRUD application built with Next.js 15, React 19, TypeScript, and tRPC 11. Includes a responsive English interface, validation, operation feedback, and incremental loading.
 
-## Executar
+## Run Locally
 
-Requer Node.js 20.9 ou superior e npm. Não são necessários banco de dados, credenciais ou variáveis de ambiente.
+Requires Node.js 20.9 or later and npm. No database, credentials, or environment variables are needed.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Acesse http://localhost:3000. A lista começa vazia; use **Nova tarefa** para adicionar registros.
+Open http://localhost:3000. The list starts empty; select **New task** to add a task.
 
-Para executar em produção localmente:
+To run a production build locally:
 
 ```bash
 npm run build
 npm start
 ```
 
-## Verificar
+## Verify
 
 ```bash
 npm run typecheck
@@ -29,9 +29,9 @@ npm run build
 npm run format:check
 ```
 
-Os testes exercitam o router tRPC com armazenamento isolado: CRUD completo, título obrigatório, limites dos campos, identificadores inválidos, tarefas inexistentes e paginação durante inserções e exclusões.
+The backend tests exercise the tRPC router with isolated storage: complete CRUD, required titles, field length limits, invalid IDs, missing tasks, and pagination during insertions and deletions.
 
-Para os testes de navegador, instale o Chromium uma vez e use um build atualizado:
+For browser tests, install Chromium once and use an up-to-date build:
 
 ```bash
 npx playwright install chromium
@@ -39,31 +39,32 @@ npm run build
 npm run test:e2e
 ```
 
-Em Linux sem as bibliotecas de sistema necessárias, use `npx playwright install --with-deps chromium`. Os testes usam um servidor próprio na porta 3100 e cobrem CRUD, validação, HTML renderizado no servidor, paginação, falha de rede e página inexistente em desktop e mobile.
+On Linux systems missing the required system libraries, use `npx playwright install --with-deps chromium`. Browser tests use a dedicated server on port 3100 and cover CRUD, validation, server-rendered HTML, pagination, network failures, and missing-task pages on desktop and mobile.
 
-Use `npm run format` para formatar o código. A dependência transitiva PostCSS tem um override para uma versão corrigida, mantendo o Next.js na versão principal exigida pelo desafio.
+Use `npm run format` to format the code. The transitive PostCSS dependency has an override to a patched version while keeping Next.js on the major version required by the challenge.
 
-## Como funciona
+## How It Works
 
-- **Listagem:** `/` é renderizada no servidor a cada requisição, usando o caller do tRPC para pré-carregar as primeiras 12 tarefas. As páginas seguintes são carregadas via HTTP/tRPC com `IntersectionObserver`. Um botão permite carregar mais manualmente e repetir solicitações que falharam.
-- **Formulários:** `/tarefas/nova` cria uma tarefa e `/tarefas/[id]/editar` edita uma existente. Componentes funcionais e hooks controlam os campos e os estados de envio. Zod compartilha as regras entre frontend e backend: título obrigatório após remover espaços, até 120 caracteres; descrição opcional, até 2.000 caracteres.
-- **Feedback:** mensagens de sucesso e erro, estados de carregamento, confirmação de exclusão e páginas de erro e de tarefa inexistente. Os formulários têm labels, identificação de campos inválidos e avisos acessíveis.
-- **API:** `/api/trpc/[trpc]` expõe `tarefas.listar`, `tarefas.obter`, `tarefas.criar`, `tarefas.atualizar` e `tarefas.deletar`. `listar` aceita `limit` (1–50, padrão 12) e `cursor`, retornando `items`, `nextCursor` e `total`. O contrato é inferido no cliente pelo TypeScript.
-- **Modelo:** `id` UUID, `titulo`, `descricao` opcional e `dataCriacao` em ISO 8601. Novas tarefas aparecem primeiro. Um cursor sequencial interno permite continuar a paginação mesmo que uma tarefa já carregada seja excluída.
-- **Memória:** um `Map` compartilhado no processo Node.js mantém os registros, inclusive durante hot reload local. O estado é perdido ao reiniciar e não é compartilhado entre processos ou instâncias. Use uma única instância Node.js para testar; hospedagens serverless podem manter listas diferentes em cada instância. Essa escolha atende ao armazenamento em memória solicitado.
+- **Listing:** `/` is rendered on the server for each request, using the tRPC caller to preload the first 12 tasks. Additional pages are loaded over HTTP/tRPC using `IntersectionObserver`. A button supports manual loading and retrying failed requests.
+- **Forms:** `/tasks/new` creates a task, and `/tasks/[id]/edit` edits an existing task. Functional components and hooks manage fields and submission states. Zod shares validation rules between frontend and backend: the title is required after trimming whitespace and allows up to 120 characters; the description is optional and allows up to 2,000 characters.
+- **Feedback:** success and error messages, loading states, deletion confirmation, and error and missing-task pages. Forms include labels, invalid-field indicators, and accessible alerts.
+- **API:** `/api/trpc/[trpc]` exposes `tasks.list`, `tasks.get`, `tasks.create`, `tasks.update`, and `tasks.delete`. `list` accepts `limit` (1–50, default 12) and `cursor`, returning `items`, `nextCursor`, and `total`. TypeScript infers the client contract from the router.
+- **Model:** UUID `id`, `title`, optional `description`, and an ISO 8601 `createdAt` timestamp. New tasks appear first. An internal sequential cursor allows pagination to continue even when a previously loaded task is deleted.
+- **Memory:** a process-wide `Map` stores records, including during local hot reload. State is lost on restart and is not shared between processes or instances. Use a single Node.js instance for testing; serverless hosting may maintain different lists in each instance. This approach satisfies the requested in-memory storage.
+- **Language:** UI text, validation messages, source identifiers, routes, test data, and documentation use English. Dates and character counts use the `en-US` locale. Dates are displayed in the `America/Sao_Paulo` time zone.
 
-## Estrutura
+## Structure
 
 ```text
-src/app/          Páginas, layout, estilos e handler HTTP do tRPC
-src/components/  Listagem e formulário de tarefas
-src/lib/         Schema compartilhado e cliente tRPC
-src/server/      Router tRPC e armazenamento em memória
-tests/           Testes do backend e dos fluxos no navegador
+src/app/         Pages, layout, styles, and the tRPC HTTP handler
+src/components/  Task list and form
+src/lib/         Shared schema and tRPC client
+src/server/      tRPC router and in-memory storage
+tests/           Backend and browser tests
 ```
 
-A aplicação usa CSS próprio e fontes do sistema, sem serviços externos nem dados pessoais de exemplo. O arquivo `CHALLENGE.md` permanece como fonte da verdade dos requisitos. A versão principal do Next.js foi mantida em 15 conforme o contexto do desafio; as versões resolvidas das dependências estão registradas em `package-lock.json`.
+The application uses custom CSS and system fonts, with no external services or personal sample data. `CHALLENGE.md` is the source of truth for requirements. Next.js remains on major version 15 as specified in the challenge context; resolved dependency versions are recorded in `package-lock.json`.
 
-## Entrega
+## Submission
 
-O código deve ser enviado para um repositório público no GitHub. Antes de publicar, use apenas dados fictícios e mantenha informações sensíveis fora do repositório. Os arquivos `.env*`, builds e dependências locais estão ignorados pelo Git.
+Submitted the code through this public GitHub repository. Used only fictional data and kept sensitive information out of the repository. Environment files (`.env*`), build artifacts, and local dependencies are ignored by Git.

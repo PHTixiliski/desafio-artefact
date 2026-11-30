@@ -1,70 +1,70 @@
-# Desafio Técnico — Gerenciamento de Tarefas
+# Technical Challenge — Task Management
 
-> **Dica:** Menos é mais, faça algo simples porém funcional!
+> **Tip:** Less is more. Build something simple but functional!
 
-## Contexto
+## Context
 
-Você deverá criar uma aplicação NextJS (v15) que simula um sistema simples de gerenciamento de tarefas. O backend será responsável por manter a lista de tarefas em memória (ou seja, não há necessidade de persistência em banco de dados) e será exposto via tRPC.
+Create a Next.js (v15) application that simulates a simple task management system. The backend must keep the task list in memory (database persistence is not required) and expose it through tRPC.
 
-## Requisitos do Desafio
+## Challenge Requirements
 
-### 1. Configuração do Projeto
+### 1. Project Setup
 
-- Crie um projeto NextJS utilizando as versões mais recentes.
-- Configure o tRPC de forma que o frontend consiga consumir os endpoints definidos no backend.
+- Create a Next.js project using recent versions.
+- Configure tRPC so the frontend can consume the endpoints defined in the backend.
 
 ### 2. Backend (tRPC)
 
-#### Modelagem
+#### Data Model
 
-Cada tarefa deve ter pelo menos os seguintes campos:
+Each task must include at least the following fields:
 
-- `id`: único, pode ser gerado automaticamente.
-- `titulo`: string, obrigatório.
-- `descricao`: string, opcional.
-- `dataCriacao`: timestamp.
+- `id`: unique; it may be generated automatically.
+- `title`: string, required.
+- `description`: string, optional.
+- `createdAt`: timestamp.
 
-#### Operações CRUD
+#### CRUD Operations
 
-Implemente via tRPC as seguintes operações:
+Implement the following operations through tRPC:
 
-- **Criar Tarefa:** endpoint para adicionar uma nova tarefa.
-- **Listar Tarefas:** endpoint para retornar a lista de tarefas.
-- **Atualizar Tarefa:** endpoint para editar os dados de uma tarefa existente.
-- **Deletar Tarefa:** endpoint para remover uma tarefa.
+- **Create Task:** an endpoint to add a new task.
+- **List Tasks:** an endpoint to return the task list.
+- **Update Task:** an endpoint to edit an existing task.
+- **Delete Task:** an endpoint to remove a task.
 
-#### Validação e Tratamento de Erros
+#### Validation and Error Handling
 
-Garanta que:
+Ensure that:
 
-- Tarefas não sejam criadas sem título.
-- As operações retornem erros significativos em caso de falha (por exemplo, tentativa de atualizar uma tarefa inexistente).
+- Tasks cannot be created without a title.
+- Operations return meaningful errors when they fail (for example, an attempt to update a task that does not exist).
 
-### 3. Frontend (ReactJS/NextJS)
+### 3. Frontend (React/Next.js)
 
-#### Página de Listagem de Tarefas
+#### Task List Page
 
-- Utilize Server-Side Rendering (SSR) para pré-carregar a lista de tarefas.
-- Exiba as tarefas em um layout simples (não é necessário um design elaborado).
-- Permita a exclusão de tarefas diretamente na listagem, com feedback visual para o usuário (ex.: mensagem de sucesso/erro).
+- Use Server-Side Rendering (SSR) to preload the task list.
+- Display tasks in a simple layout; an elaborate design is not required.
+- Allow tasks to be deleted directly from the list, with visual feedback for the user (for example, a success or error message).
 
-#### Página de Criação/Atualização de Tarefas
+#### Task Creation/Editing Page
 
-- Crie um formulário para inserir os dados de uma nova tarefa ou editar uma existente.
-- Utilize componentes funcionais e hooks para gerenciar o estado do formulário.
-- Implemente validação no formulário (por exemplo, impedir o envio se o campo de título estiver vazio).
+- Create a form to enter a new task or edit an existing one.
+- Use functional components and hooks to manage form state.
+- Implement form validation (for example, prevent submission when the title is empty).
 
-#### Feedback e Tratamento de Erros
+#### Feedback and Error Handling
 
-- Exiba mensagens apropriadas em caso de erro durante as operações (tanto vindos do backend quanto da lógica de frontend).
-- Considere a experiência do usuário ao lidar com estados de carregamento, sucesso e falha.
+- Display appropriate messages when operations fail, whether the errors come from the backend or frontend logic.
+- Consider the user experience for loading, success, and failure states.
 
-### 4. Extras (Bônus)
+### 4. Extras (Bonus)
 
-- **Infinite Scroll:** na página de listagem, implemente uma funcionalidade de carregamento incremental das tarefas conforme o usuário rola a página.
-- **Comentários/Documentação:** adicione comentários explicando suas principais decisões e, se possível, inclua um README descrevendo brevemente como o sistema funciona e como executá-lo.
+- **Infinite Scroll:** load additional tasks incrementally as the user scrolls through the task list.
+- **Comments/Documentation:** add comments explaining the main implementation decisions and, if possible, include a README briefly describing how the system works and how to run it.
 
-## Instruções de Entrega
+## Submission Instructions
 
-- Mande um link de um repositório público no GitHub.
-- **IMPORTANTE:** não esqueça que o repositório será público, por isso certifique-se de que não está colocando **NENHUMA informação sensível**, como informações pessoais, senhas e tokens de APIs. Essa parte é por sua conta e risco. **TODAS AS INFORMAÇÕES PRECISAM SER PURAMENTE FICTÍCIAS.**
+- Provide a link to a public GitHub repository.
+- **IMPORTANT:** remember that the repository will be public. Ensure it contains **NO sensitive information**, such as personal information, passwords, or API tokens. You are responsible for the information you publish. **ALL DATA MUST BE ENTIRELY FICTIONAL.**

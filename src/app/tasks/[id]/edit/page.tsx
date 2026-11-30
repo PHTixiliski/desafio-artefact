@@ -4,7 +4,7 @@ import { TaskForm } from "@/components/task-form";
 import { createCaller } from "@/server/router";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Editar tarefa" };
+export const metadata = { title: "Edit task" };
 
 export default async function EditTask({
   params,
@@ -13,7 +13,7 @@ export default async function EditTask({
 }) {
   const { id } = await params;
   try {
-    const task = await createCaller().tarefas.obter({ id });
+    const task = await createCaller().tasks.get({ id });
     return <TaskForm task={task} />;
   } catch (error) {
     if (

@@ -11,9 +11,9 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
   const [page, setPage] = useState(initialPage);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(
     () => {
-      const result = params.get("sucesso");
-      return result === "criada" || result === "atualizada"
-        ? { error: false, text: `Tarefa ${result} com sucesso.` }
+      const result = params.get("success");
+      return result === "created" || result === "updated"
+        ? { error: false, text: `Task ${result} successfully.` }
         : null;
     },
   );
@@ -28,7 +28,7 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
     setPage(initialPage);
   }, [initialPage]);
   useEffect(() => {
-    if (params.has("sucesso")) window.history.replaceState(null, "", "/");
+    if (params.has("success")) window.history.replaceState(null, "", "/");
   }, [params]);
 
   const loadMore = useCallback(async () => {
@@ -37,7 +37,7 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
     setLoading(true);
     setLoadError(false);
     try {
-      const next = await trpc.tarefas.listar.query({
+      const next = await trpc.tasks.list.query({
         limit: 12,
         cursor: page.nextCursor,
       });
@@ -78,13 +78,13 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
     setDeleting(id);
     setNotice(null);
     try {
-      await trpc.tarefas.deletar.mutate({ id });
+      await trpc.tasks.delete.mutate({ id });
       setPage((current) => ({
         ...current,
         items: current.items.filter((task) => task.id !== id),
         total: Math.max(0, current.total - 1),
       }));
-      setNotice({ error: false, text: "Tarefa excluída com sucesso." });
+      setNotice({ error: false, text: "Task deleted successfully." });
     } catch (error) {
       setNotice({ error: true, text: errorMessage(error) });
     } finally {
@@ -98,16 +98,16 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">SEU ESPAÇO DE ORGANIZAÇÃO</p>
+          <p className="eyebrow">YOUR SPACE TO GET ORGANIZED</p>
           <h1>
-            Minhas tarefas<span className="title-dot">.</span>
+            My tasks<span className="title-dot">.</span>
           </h1>
           <p className="subtitle">
-            Organize suas ideias. Abra espaço para o que importa.
+            Organize your ideas. Make room for what matters.
           </p>
         </div>
-        <Link className="button primary" href="/tarefas/nova">
-          <span aria-hidden="true">＋</span> Nova tarefa
+        <Link className="button primary" href="/tasks/new">
+          <span aria-hidden="true">＋</span> New task
         </Link>
       </div>
       {notice && (
@@ -116,7 +116,7 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
           role={notice.error ? "alert" : "status"}
         >
           <span>{notice.text}</span>
-          <button aria-label="Fechar mensagem" onClick={() => setNotice(null)}>
+          <button aria-label="Dismiss message" onClick={() => setNotice(null)}>
             ×
           </button>
         </div>
@@ -124,21 +124,19 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
       <section className="tasks-section" aria-labelledby="list-title">
         <div className="section-heading">
           <h2 id="list-title">
-            Todas as tarefas <span className="count">{page.total}</span>
+            All tasks <span className="count">{page.total}</span>
           </h2>
-          <span className="muted">Mais recentes primeiro</span>
+          <span className="muted">Newest first</span>
         </div>
         {page.items.length === 0 ? (
           <div className="empty-state">
             <div className="empty-icon" aria-hidden="true">
               ✓
             </div>
-            <h2>Um novo começo, uma tarefa de cada vez.</h2>
-            <p>
-              Adicione sua primeira tarefa e organize o que vem pela frente.
-            </p>
-            <Link className="button primary" href="/tarefas/nova">
-              Criar primeira tarefa
+            <h2>A fresh start, one task at a time.</h2>
+            <p>Add your first task and organize what comes next.</p>
+            <Link className="button primary" href="/tasks/new">
+              Create your first task
             </Link>
           </div>
         ) : (
@@ -149,56 +147,56 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
                   <span className="task-symbol" aria-hidden="true">
                     ≡
                   </span>
-                  <time dateTime={task.dataCriacao}>
-                    {new Intl.DateTimeFormat("pt-BR", {
+                  <time dateTime={task.createdAt}>
+                    {new Intl.DateTimeFormat("en-US", {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",
                       timeZone: "America/Sao_Paulo",
-                    }).format(new Date(task.dataCriacao))}
+                    }).format(new Date(task.createdAt))}
                   </time>
                 </div>
-                <h3>{task.titulo}</h3>
+                <h3>{task.title}</h3>
                 <p
-                  className={`task-description ${!task.descricao ? "muted" : ""}`}
+                  className={`task-description ${!task.description ? "muted" : ""}`}
                 >
-                  {task.descricao || "Nenhuma descrição adicionada."}
+                  {task.description || "No description added."}
                 </p>
                 <div className="card-actions">
                   {confirming === task.id ? (
                     <>
-                      <span className="confirm-label">Excluir tarefa?</span>
+                      <span className="confirm-label">Delete task?</span>
                       <button
                         className="text-button"
                         disabled={deleting !== null}
                         onClick={() => setConfirming(null)}
                       >
-                        Cancelar
+                        Cancel
                       </button>
                       <button
                         className="text-button danger"
                         disabled={deleting !== null}
                         onClick={() => void remove(task.id)}
                       >
-                        {deleting === task.id ? "Excluindo…" : "Confirmar"}
+                        {deleting === task.id ? "Deleting…" : "Confirm"}
                       </button>
                     </>
                   ) : (
                     <>
                       <Link
                         className="text-button"
-                        href={`/tarefas/${task.id}/editar`}
-                        aria-label={`Editar ${task.titulo}`}
+                        href={`/tasks/${task.id}/edit`}
+                        aria-label={`Edit ${task.title}`}
                       >
-                        Editar
+                        Edit
                       </Link>
                       <button
                         className="text-button danger"
                         disabled={deleting !== null || loading}
-                        aria-label={`Excluir ${task.titulo}`}
+                        aria-label={`Delete ${task.title}`}
                         onClick={() => setConfirming(task.id)}
                       >
-                        Excluir
+                        Delete
                       </button>
                     </>
                   )}
@@ -215,15 +213,15 @@ export function TaskList({ initialPage }: { initialPage: TaskPage }) {
               onClick={() => void loadMore()}
             >
               {loading
-                ? "Carregando tarefas…"
+                ? "Loading tasks…"
                 : loadError
-                  ? "Tentar carregar novamente"
-                  : "Carregar mais tarefas"}
+                  ? "Try loading again"
+                  : "Load more tasks"}
             </button>
           </div>
         )}
         {page.items.length > 0 && page.nextCursor === null && (
-          <p className="list-end">Tudo por aqui. Um passo de cada vez.</p>
+          <p className="list-end">You’re all caught up. One step at a time.</p>
         )}
       </section>
     </>

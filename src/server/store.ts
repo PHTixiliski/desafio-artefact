@@ -10,7 +10,7 @@ export function createTaskStore() {
     if (!record)
       throw new TRPCError({
         code: "NOT_FOUND",
-        message: "Tarefa não encontrada. Ela pode ter sido excluída.",
+        message: "Task not found. It may have been deleted.",
       });
     return record.task;
   }
@@ -18,7 +18,7 @@ export function createTaskStore() {
   return {
     get,
     list({ limit, cursor }: { limit: number; cursor?: number }) {
-      // A sequência mantém a paginação estável mesmo com inserções e exclusões entre páginas.
+      // The sequence keeps pagination stable when tasks are added or deleted between pages.
       const available = [...records.values()]
         .reverse()
         .filter((record) => cursor === undefined || record.sequence < cursor);
@@ -33,7 +33,7 @@ export function createTaskStore() {
       const task: Task = {
         ...fields,
         id: crypto.randomUUID(),
-        dataCriacao: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
       };
       records.set(task.id, { task, sequence: ++sequence });
       return task;
@@ -51,8 +51,8 @@ export function createTaskStore() {
   };
 }
 
-// Compartilha a memória entre SSR e API e preserva os dados durante hot reload local.
-// Reinícios e processos diferentes continuam tendo estados independentes, por definição.
+// Shares memory between SSR and the API and preserves data during local hot reload.
+// Restarts and separate processes still have independent states by design.
 const globalStore = globalThis as typeof globalThis & {
   taskStore?: ReturnType<typeof createTaskStore>;
 };

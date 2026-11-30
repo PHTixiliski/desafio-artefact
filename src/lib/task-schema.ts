@@ -1,17 +1,17 @@
 import { z } from "zod";
 
 export const taskFields = z.object({
-  titulo: z
+  title: z
     .string()
     .trim()
-    .min(1, "Informe o título da tarefa.")
-    .max(120, "Use até 120 caracteres no título."),
-  descricao: z
+    .min(1, "Enter a task title.")
+    .max(120, "Use up to 120 characters for the title."),
+  description: z
     .string()
     .trim()
-    .max(2000, "Use até 2.000 caracteres na descrição.")
+    .max(2000, "Use up to 2,000 characters for the description.")
     .optional(),
 });
 
 export type TaskFields = z.infer<typeof taskFields>;
-export type Task = TaskFields & { id: string; dataCriacao: string };
+export type Task = TaskFields & { id: string; createdAt: string };

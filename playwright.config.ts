@@ -9,7 +9,7 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  // Uma instância própria evita que os testes alterem tarefas de um servidor em uso.
+  // A dedicated instance prevents tests from changing tasks on an existing server.
   webServer: {
     command: "npm start -- --hostname 127.0.0.1 --port 3100",
     url: "http://127.0.0.1:3100",

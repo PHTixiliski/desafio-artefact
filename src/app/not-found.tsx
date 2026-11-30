@@ -2,13 +2,13 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="empty-state">
-      <p className="eyebrow">PÁGINA NÃO ENCONTRADA</p>
+      <p className="eyebrow">PAGE NOT FOUND</p>
       <h1>
-        Não encontramos por aqui<span className="title-dot">.</span>
+        We couldn’t find that<span className="title-dot">.</span>
       </h1>
-      <p>A tarefa pode ter sido excluída ou o endereço está incorreto.</p>
+      <p>The task may have been deleted, or the address is incorrect.</p>
       <Link className="button primary" href="/">
-        Voltar para tarefas
+        Back to tasks
       </Link>
     </div>
   );

@@ -7,92 +7,92 @@ const api = createTRPCClient<AppRouter>({
 });
 
 test.beforeEach(async () => {
-  let page = await api.tarefas.listar.query({ limit: 50 });
+  let page = await api.tasks.list.query({ limit: 50 });
   while (page.items.length) {
     for (const task of page.items)
-      await api.tarefas.deletar.mutate({ id: task.id });
-    page = await api.tarefas.listar.query({ limit: 50 });
+      await api.tasks.delete.mutate({ id: task.id });
+    page = await api.tasks.list.query({ limit: 50 });
   }
 });
 
-test("cria, valida, renderiza no servidor, edita e exclui uma tarefa", async ({
+test("creates, validates, server-renders, edits, and deletes a task", async ({
   page,
   request,
 }) => {
   await page.goto("/");
   await expect(
-    page.getByText("Um novo começo, uma tarefa de cada vez."),
+    page.getByText("A fresh start, one task at a time."),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Nova tarefa", exact: true }).click();
-  await page.getByRole("button", { name: "Criar tarefa", exact: true }).click();
+  await page.getByRole("link", { name: "New task", exact: true }).click();
+  await page.getByRole("button", { name: "Create task", exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "Informe o título da tarefa.",
+    "Enter a task title.",
   );
-  await page.getByLabel("Título").fill("Preparar reunião fictícia");
-  await page.getByLabel("Descrição").fill("Revisar a pauta de demonstração.");
-  await page.getByRole("button", { name: "Criar tarefa", exact: true }).click();
+  await page.getByLabel("Title").fill("Prepare fictional meeting");
+  await page.getByLabel("Description").fill("Review the demonstration agenda.");
+  await page.getByRole("button", { name: "Create task", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(
-    "Tarefa criada com sucesso.",
+    "Task created successfully.",
   );
   await expect(
-    page.getByRole("heading", { name: "Preparar reunião fictícia" }),
+    page.getByRole("heading", { name: "Prepare fictional meeting" }),
   ).toBeVisible();
   const html = await (await request.get("/")).text();
-  expect(html).toContain("Preparar reunião fictícia");
-  expect(html).toContain("Revisar a pauta de demonstração.");
+  expect(html).toContain("Prepare fictional meeting");
+  expect(html).toContain("Review the demonstration agenda.");
   await page
-    .getByRole("link", { name: "Editar Preparar reunião fictícia" })
+    .getByRole("link", { name: "Edit Prepare fictional meeting" })
     .click();
-  await expect(page.getByLabel("Descrição")).toHaveValue(
-    "Revisar a pauta de demonstração.",
+  await expect(page.getByLabel("Description")).toHaveValue(
+    "Review the demonstration agenda.",
   );
-  await page.getByLabel("Título").fill("Revisar pauta fictícia");
-  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await page.getByLabel("Title").fill("Review fictional agenda");
+  await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toContainText(
-    "Tarefa atualizada com sucesso.",
+    "Task updated successfully.",
   );
   await page
-    .getByRole("button", { name: "Excluir Revisar pauta fictícia" })
+    .getByRole("button", { name: "Delete Review fictional agenda" })
     .click();
-  await page.getByRole("button", { name: "Cancelar", exact: true }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Revisar pauta fictícia" }),
+    page.getByRole("heading", { name: "Review fictional agenda" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Excluir Revisar pauta fictícia" })
+    .getByRole("button", { name: "Delete Review fictional agenda" })
     .click();
-  await page.getByRole("button", { name: "Confirmar", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(
-    "Tarefa excluída com sucesso.",
+    "Task deleted successfully.",
   );
   await expect(
-    page.getByText("Um novo começo, uma tarefa de cada vez."),
+    page.getByText("A fresh start, one task at a time."),
   ).toBeVisible();
 });
 
-test("carrega páginas adicionais e mantém as tarefas no HTML inicial", async ({
+test("loads additional pages and includes tasks in the initial HTML", async ({
   page,
   request,
 }) => {
   for (let index = 1; index <= 26; index++)
-    await api.tarefas.criar.mutate({ titulo: `Tarefa fictícia ${index}` });
+    await api.tasks.create.mutate({ title: `Fictional task ${index}` });
   const response = await request.get("/");
   const html = await response.text();
-  expect(html).toContain("Tarefa fictícia 26");
-  // A primeira página contém 12 tarefas; as demais chegam pelo cliente.
-  expect(html).not.toContain("Tarefa fictícia 1</h3>");
+  expect(html).toContain("Fictional task 26");
+  // The first page contains 12 tasks; the client fetches the remaining pages.
+  expect(html).not.toContain("Fictional task 1</h3>");
   await page.goto("/");
   await expect(page.locator("article")).toHaveCount(12);
   await page
-    .getByRole("button", { name: "Carregar mais tarefas" })
+    .getByRole("button", { name: "Load more tasks" })
     .scrollIntoViewIfNeeded();
   await expect(page.locator("article")).toHaveCount(24);
   await page
-    .getByRole("button", { name: "Carregar mais tarefas" })
+    .getByRole("button", { name: "Load more tasks" })
     .scrollIntoViewIfNeeded();
   await expect(page.locator("article")).toHaveCount(26);
   await expect(
-    page.getByText("Tudo por aqui. Um passo de cada vez."),
+    page.getByText("You’re all caught up. One step at a time."),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -101,32 +101,30 @@ test("carrega páginas adicionais e mantém as tarefas no HTML inicial", async (
   ).toBe(true);
 });
 
-test("mostra falha de rede e permite tentar salvar novamente", async ({
-  page,
-}) => {
-  await page.goto("/tarefas/nova");
-  await page.getByLabel("Título").fill("Exemplo fictício de falha");
+test("shows network failures and allows retrying a save", async ({ page }) => {
+  await page.goto("/tasks/new");
+  await page.getByLabel("Title").fill("Fictional failure example");
   await page.route("**/api/trpc/**", (route) => route.abort());
-  await page.getByRole("button", { name: "Criar tarefa", exact: true }).click();
+  await page.getByRole("button", { name: "Create task", exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Criar tarefa", exact: true }),
+    page.getByRole("button", { name: "Create task", exact: true }),
   ).toBeEnabled();
   await page.unroute("**/api/trpc/**");
-  await page.getByRole("button", { name: "Criar tarefa", exact: true }).click();
+  await page.getByRole("button", { name: "Create task", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(
-    "Tarefa criada com sucesso.",
+    "Task created successfully.",
   );
 });
 
-test("mostra página de tarefa inexistente", async ({ page }) => {
-  // Em respostas com streaming, o Next.js pode enviar HTTP 200 antes do notFound.
-  await page.goto("/tarefas/00000000-0000-4000-8000-000000000000/editar");
+test("shows the missing-task page", async ({ page }) => {
+  // For streamed responses, Next.js may send HTTP 200 before notFound runs.
+  await page.goto("/tasks/00000000-0000-4000-8000-000000000000/edit");
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
     "content",
     "noindex",
   );
   await expect(
-    page.getByRole("heading", { name: "Não encontramos por aqui." }),
+    page.getByRole("heading", { name: "We couldn’t find that." }),
   ).toBeVisible();
 });

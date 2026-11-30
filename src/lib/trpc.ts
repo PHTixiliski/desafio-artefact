@@ -9,9 +9,9 @@ export const trpc = createTRPCClient<AppRouter>({
 
 export function errorMessage(error: unknown) {
   if (error instanceof TRPCClientError && !error.data) {
-    return "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.";
+    return "Unable to connect to the server. Check your connection and try again.";
   }
   return error instanceof Error
     ? error.message
-    : "Não foi possível concluir a operação. Tente novamente.";
+    : "Unable to complete the operation. Please try again.";
 }

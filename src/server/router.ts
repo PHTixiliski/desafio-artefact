@@ -14,11 +14,11 @@ const t = initTRPC.context<{ store: typeof taskStore }>().create({
     };
   },
 });
-const idInput = z.object({ id: z.uuid("Identificador de tarefa inválido.") });
+const idInput = z.object({ id: z.uuid("Invalid task ID.") });
 
 export const appRouter = t.router({
-  tarefas: t.router({
-    listar: t.procedure
+  tasks: t.router({
+    list: t.procedure
       .input(
         z
           .object({
@@ -28,18 +28,18 @@ export const appRouter = t.router({
           .default({ limit: 12 }),
       )
       .query(({ ctx, input }) => ctx.store.list(input)),
-    obter: t.procedure
+    get: t.procedure
       .input(idInput)
       .query(({ ctx, input }) => ctx.store.get(input.id)),
-    criar: t.procedure
+    create: t.procedure
       .input(taskFields)
       .mutation(({ ctx, input }) => ctx.store.create(input)),
-    atualizar: t.procedure
+    update: t.procedure
       .input(taskFields.extend(idInput.shape))
       .mutation(({ ctx, input: { id, ...fields } }) =>
         ctx.store.update(id, fields),
       ),
-    deletar: t.procedure
+    delete: t.procedure
       .input(idInput)
       .mutation(({ ctx, input }) => ctx.store.delete(input.id)),
   }),
@@ -48,5 +48,5 @@ export const appRouter = t.router({
 export type AppRouter = typeof appRouter;
 export const createCaller = () => appRouter.createCaller({ store: taskStore });
 export type TaskPage = Awaited<
-  ReturnType<ReturnType<typeof createCaller>["tarefas"]["listar"]>
+  ReturnType<ReturnType<typeof createCaller>["tasks"]["list"]>
 >;
